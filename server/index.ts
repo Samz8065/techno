@@ -11,7 +11,6 @@ import { clerkMiddleware } from '@clerk/express';
 import { prisma, connectMongoDB, disconnectDatabases } from './config/db';
 
 // Load environment variables
-dotenv.config();
 dotenv.config({ path: '.env.local' });
 
 // Initialize Express app
@@ -133,7 +132,12 @@ app.set('io', io);
 // ══════════════════════════════════════════════
 
 import authRoutes from './routes/auth.routes';
+import workspaceRoutes from './routes/workspace.routes';
+import inviteRoutes from './routes/invite.routes';
+
+app.use('/api/invites', inviteRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/workspaces', workspaceRoutes);
 
 // ══════════════════════════════════════════════
 // ERROR HANDLING MIDDLEWARE

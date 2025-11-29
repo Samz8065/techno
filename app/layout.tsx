@@ -11,6 +11,7 @@ import './globals.css'
 import { Navbar } from './components/navbar'
 import { AuthSyncProvider } from './components/auth-sync-provider'
 import { AuthDebug } from './components/auth-debug'
+import { Toaster } from '@/components/ui/sonner'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -49,6 +50,7 @@ export default function RootLayout({
           </header>
           <Navbar />
           {children}
+          <Toaster position="top-right" richColors />
           <AuthDebug />
         </body>
       </html>
