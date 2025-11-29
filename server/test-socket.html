@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Socket.io Test</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+    .status {
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    .connected { background: #166534; }
+    .disconnected { background: #991b1b; }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background: #2563eb; }
+    #log {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔌 Socket.io Connection Test</h1>
+  
+  <div id="status" class="status disconnected">
+    ⚪ Disconnected
+  </div>
+  
+  <button onclick="testPing()">Send Ping</button>
+  <button onclick="clearLog()">Clear Log</button>
+  
+  <h3>Event Log:</h3>
+  <div id="log"></div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const socket = io('http://localhost:4000');
+    const statusEl = document.getElementById('status');
+    const logEl = document.getElementById('log');
+
+    function addLog(message, type = 'info') {
+      const time = new Date().toLocaleTimeString();
+      const color = type === 'success' ? '#22c55e' : type === 'error' ? '#ef4444' : '#94a3b8';
+      logEl.innerHTML += `<div style="color: ${color}">[${time}] ${message}</div>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    socket.on('connect', () => {
+      statusEl.className = 'status connected';
+      statusEl.textContent = '🟢 Connected - ID: ' + socket.id;
+      addLog('Connected to server', 'success');
+    });
+
+    socket.on('disconnect', (reason) => {
+      statusEl.className = 'status disconnected';
+      statusEl.textContent = '⚪ Disconnected';
+      addLog('Disconnected: ' + reason, 'error');
+    });
+
+    socket.on('pong', (data) => {
+      const latency = Date.now() - data.timestamp;
+      addLog(`Pong received! Latency: ${latency}ms`, 'success');
+    });
+
+    function testPing() {
+      addLog('Sending ping...');
+      socket.emit('ping');
+    }
+
+    function clearLog() {
+      logEl.innerHTML = '';
+    }
+  </script>
+</body>
+</html>
+```

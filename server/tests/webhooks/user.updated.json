@@ -1,0 +1,12 @@
+{
+  "type": "user.updated",
+  "data": {
+    "id": "user_test_1",
+    "email_addresses": [
+      { "email_address": "updated@example.com" }
+    ],
+    "first_name": "Updated",
+    "last_name": "User",
+    "image_url": "https://example.com/new-avatar.png"
+  }
+}

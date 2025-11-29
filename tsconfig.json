@@ -1,5 +1,5 @@
 {
-  "compilerOptions": {
+  "compilerOptions": {  
     "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
@@ -21,6 +21,9 @@
     "paths": {
       "@/*": ["./*"]
     }
+  },
+    "ts-node": {
+    "esm": true
   },
   "include": [
     "next-env.d.ts",

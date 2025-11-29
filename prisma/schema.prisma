@@ -1,0 +1,238 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ═══════════════════════════════════════════════
+// WORKSPACE & USER MANAGEMENT
+// ═══════════════════════════════════════════════
+
+model User {
+  id            String   @id @default(cuid())
+  clerkId       String   @unique // Clerk User ID
+  email         String   @unique
+  name          String?
+  avatarUrl     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  workspaceMembers WorkspaceMember[]
+  ownedWorkspaces  Workspace[]       @relation("WorkspaceOwner")
+  createdProjects  Project[]         @relation("ProjectCreator")
+  assignedTasks    Task[]            @relation("TaskAssignee")
+  createdTasks     Task[]            @relation("TaskCreator")
+  comments         Comment[]
+  uploads          Upload[]
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  logoUrl     String?
+  plan        String   @default("free") // free, pro, enterprise
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  owner    User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members  WorkspaceMember[]
+  projects Project[]
+  invites  WorkspaceInvite[]
+
+  @@index([slug])
+  @@index([ownerId])
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        String   @default("member") // owner, admin, member, viewer
+  joinedAt    DateTime @default(now())
+
+  // Relations
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model WorkspaceInvite {
+  id          String   @id @default(cuid())
+  workspaceId String
+  email       String
+  role        String   @default("member")
+  token       String   @unique
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  // Relations
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([workspaceId])
+}
+
+// ═══════════════════════════════════════════════
+// PROJECT MANAGEMENT CORE
+// ═══════════════════════════════════════════════
+
+model Project {
+  id          String    @id @default(cuid())
+  name        String
+  key         String    // Project key (e.g., "NEXUS")
+  description String?
+  workspaceId String
+  creatorId   String
+  status      String    @default("active") // active, archived, deleted
+  color       String?   // Hex color for UI
+  iconUrl     String?
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creator   User       @relation("ProjectCreator", fields: [creatorId], references: [id])
+  boards    Board[]
+  documents Document[]
+  uploads   Upload[]
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId])
+  @@index([creatorId])
+}
+
+model Board {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  projectId   String
+  type        String   @default("kanban") // kanban, list, calendar, timeline
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  project Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  columns Column[]
+
+  @@index([projectId])
+}
+
+model Column {
+  id        String   @id @default(cuid())
+  name      String
+  boardId   String
+  position  Int      @default(0)
+  color     String?
+  limit     Int?     // WIP limit
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  board Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@index([boardId])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?   @db.Text
+  columnId    String
+  assigneeId  String?
+  creatorId   String
+  priority    String    @default("medium") // low, medium, high, urgent
+  status      String    @default("todo")
+  position    Int       @default(0)
+  dueDate     DateTime?
+  startDate   DateTime?
+  estimate    Int?      // Story points or hours
+  tags        String[]  @default([])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  column   Column    @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  assignee User?     @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creator  User      @relation("TaskCreator", fields: [creatorId], references: [id])
+  comments Comment[]
+  uploads  Upload[]
+
+  @@index([columnId])
+  @@index([assigneeId])
+  @@index([creatorId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  taskId    String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([taskId])
+  @@index([userId])
+}
+
+// ═══════════════════════════════════════════════
+// DOCUMENTS & FILES
+// ═══════════════════════════════════════════════
+
+model Document {
+  id        String   @id @default(cuid())
+  title     String
+  projectId String
+  type      String   @default("doc") // doc, wiki, note
+  contentId String   @unique // Reference to MongoDB rich content
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model Upload {
+  id         String   @id @default(cuid())
+  fileName   String
+  fileUrl    String
+  fileSize   Int
+  mimeType   String
+  uploaderId String
+  projectId  String?
+  taskId     String?
+  provider   String   @default("uploadthing") // uploadthing, cloudinary
+  createdAt  DateTime @default(now())
+
+  // Relations
+  uploader User     @relation(fields: [uploaderId], references: [id])
+  project  Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task     Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([uploaderId])
+  @@index([projectId])
+  @@index([taskId])
+}

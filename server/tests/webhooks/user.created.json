@@ -1,0 +1,12 @@
+{
+  "type": "user.created",
+  "data": {
+    "id": "user_test_1",
+    "email_addresses": [
+      { "email_address": "test@example.com" }
+    ],
+    "first_name": "Test",
+    "last_name": "User",
+    "image_url": "https://example.com/avatar.png"
+  }
+}

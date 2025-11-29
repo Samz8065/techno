@@ -1,0 +1,6 @@
+{
+  "type": "user.deleted",
+  "data": {
+    "id": "user_test_1"
+  }
+}
