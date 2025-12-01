@@ -1,15 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useApi } from '@/lib/api-client';
 import { useProjectStore } from '@/store/use-project-store';
 import { Project, CreateProjectDto, UpdateProjectDto } from '@/types/project';
 import { toast } from 'sonner';
+
+// Track which workspaces have been fetched at module level to prevent repeated fetches
+const fetchedWorkspaces = new Set<string>();
 
 /**
  * Hook to fetch and manage projects in a workspace
  */
 export function useProjects(workspaceId: string | null) {
   const api = useApi();
+  const isFetching = useRef(false);
   const {
     projects,
     loading,
@@ -24,19 +28,26 @@ export function useProjects(workspaceId: string | null) {
 
   // Fetch all projects
   const fetchProjects = async () => {
-    if (!workspaceId) return;
+    if (!workspaceId || isFetching.current || fetchedWorkspaces.has(workspaceId)) {
+      return;
+    }
 
+    isFetching.current = true;
     try {
       setLoading(true);
       setError(null);
       const data = await api.get<Project[]>(`/api/workspaces/${workspaceId}/projects`);
       setProjects(data);
+      fetchedWorkspaces.add(workspaceId);
+      setLoading(false);
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to fetch projects';
+      const message = error.response?.data?.error || error.message || 'Failed to fetch projects';
+      console.error('Failed to fetch projects:', error);
       setError(message);
       toast.error(message);
-    } finally {
       setLoading(false);
+    } finally {
+      isFetching.current = false;
     }
   };
 
@@ -52,13 +63,13 @@ export function useProjects(workspaceId: string | null) {
       );
       addProject(project);
       toast.success('Project created successfully');
+      setLoading(false);
       return project;
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to create project';
+      const message = error.response?.data?.error || error.message || 'Failed to create project';
       toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+      throw error;
     }
   };
 
@@ -69,13 +80,13 @@ export function useProjects(workspaceId: string | null) {
       const project = await api.patch<Project>(`/api/projects/${id}`, data);
       updateProject(id, project);
       toast.success('Project updated successfully');
+      setLoading(false);
       return project;
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to update project';
+      const message = error.response?.data?.error || error.message || 'Failed to update project';
       toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+      throw error;
     }
   };
 
@@ -86,12 +97,12 @@ export function useProjects(workspaceId: string | null) {
       await api.delete(`/api/projects/${id}`);
       removeProject(id);
       toast.success('Project deleted successfully');
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to delete project';
-      toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.message || 'Failed to delete project';
+      toast.error(message);
+      setLoading(false);
+      throw error;
     }
   };
 
@@ -102,12 +113,12 @@ export function useProjects(workspaceId: string | null) {
       await api.post(`/api/projects/${id}/archive`);
       updateProject(id, { status: 'archived' });
       toast.success('Project archived successfully');
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to archive project';
-      toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.message || 'Failed to archive project';
+      toast.error(message);
+      setLoading(false);
+      throw error;
     }
   };
 
@@ -118,20 +129,19 @@ export function useProjects(workspaceId: string | null) {
       await api.post(`/api/projects/${id}/restore`);
       updateProject(id, { status: 'active' });
       toast.success('Project restored successfully');
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to restore project';
-      toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.message || 'Failed to restore project';
+      toast.error(message);
+      setLoading(false);
+      throw error;
     }
   };
 
-  // Auto-fetch on workspace change
+  // Fetch on workspace change
   useEffect(() => {
-    if (workspaceId) {
-      fetchProjects();
-    }
+    fetchProjects();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId]);
 
   return {
@@ -162,18 +172,20 @@ export function useProject(id: string | null) {
       setError(null);
       const project = await api.get<Project>(`/api/projects/${id}`);
       setCurrentProject(project);
+      setLoading(false);
       return project;
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to fetch project';
+      const message = error.response?.data?.error || error.message || 'Failed to fetch project';
+      console.error('Failed to fetch project:', error);
       setError(message);
       toast.error(message);
-    } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchProject();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   return {

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useApi } from '@/lib/api-client';
 import { useWorkspaceStore } from '@/store/use-workspace-store';
 import { 
@@ -12,11 +12,15 @@ import {
 } from '@/types/workspace';
 import { toast } from 'sonner';
 
+// Track which workspaces have been fetched at module level
+const fetchedWorkspacesSet = new Set<string>();
+
 /**
  * Hook to fetch and manage workspaces
  */
 export function useWorkspaces(options: { skipFetch?: boolean } = {}) {
   const api = useApi();
+  const isFetching = useRef(false);
   const {
     workspaces,
     loading,
@@ -31,17 +35,26 @@ export function useWorkspaces(options: { skipFetch?: boolean } = {}) {
 
   // Fetch all workspaces
   const fetchWorkspaces = async () => {
+    if (isFetching.current || fetchedWorkspacesSet.has('all') || options.skipFetch) {
+      return;
+    }
+
+    isFetching.current = true;
     try {
       setLoading(true);
       setError(null);
       const data = await api.get<Workspace[]>('/api/workspaces');
       setWorkspaces(data);
+      fetchedWorkspacesSet.add('all');
+      setLoading(false);
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to fetch workspaces';
+      const message = error.response?.data?.error || error.message || 'Failed to fetch workspaces';
+      console.error('Failed to fetch workspaces:', error);
       setError(message);
       toast.error(message);
-    } finally {
       setLoading(false);
+    } finally {
+      isFetching.current = false;
     }
   };
 
@@ -52,13 +65,13 @@ export function useWorkspaces(options: { skipFetch?: boolean } = {}) {
       const workspace = await api.post<Workspace>('/api/workspaces', data);
       addWorkspace(workspace);
       toast.success('Workspace created successfully');
+      setLoading(false);
       return workspace;
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to create workspace';
+      const message = error.response?.data?.error || error.message || 'Failed to create workspace';
       toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+      throw error;
     }
   };
 
@@ -69,13 +82,13 @@ export function useWorkspaces(options: { skipFetch?: boolean } = {}) {
       const workspace = await api.patch<Workspace>(`/api/workspaces/${id}`, data);
       updateWorkspace(id, workspace);
       toast.success('Workspace updated successfully');
+      setLoading(false);
       return workspace;
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to update workspace';
+      const message = error.response?.data?.error || error.message || 'Failed to update workspace';
       toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+      throw error;
     }
   };
 
@@ -86,21 +99,20 @@ export function useWorkspaces(options: { skipFetch?: boolean } = {}) {
       await api.delete(`/api/workspaces/${id}`);
       removeWorkspace(id);
       toast.success('Workspace deleted successfully');
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to delete workspace';
-      toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.message || 'Failed to delete workspace';
+      toast.error(message);
+      setLoading(false);
+      throw error;
     }
   };
 
-  // Auto-fetch on mount
+  // Auto-fetch on mount (only once)
   useEffect(() => {
-    if (!options.skipFetch) {
-      fetchWorkspaces();
-    }
-  }, [options.skipFetch]);
+    fetchWorkspaces();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     workspaces,
@@ -113,33 +125,46 @@ export function useWorkspaces(options: { skipFetch?: boolean } = {}) {
   };
 }
 
+// Track fetched workspace IDs
+const fetchedWorkspaceIds = new Set<string>();
+const fetchedMemberWorkspaceIds = new Set<string>();
+
 /**
  * Hook to fetch single workspace
  */
 export function useWorkspace(id: string | null) {
   const api = useApi();
+  const isFetching = useRef(false);
   const { currentWorkspace, setCurrentWorkspace, setLoading, setError } = useWorkspaceStore();
 
   const fetchWorkspace = async () => {
-    if (!id) return;
+    if (!id || isFetching.current || fetchedWorkspaceIds.has(id)) {
+      return;
+    }
 
+    isFetching.current = true;
     try {
       setLoading(true);
       setError(null);
       const workspace = await api.get<Workspace>(`/api/workspaces/${id}`);
       setCurrentWorkspace(workspace);
+      fetchedWorkspaceIds.add(id);
+      setLoading(false);
       return workspace;
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to fetch workspace';
+      const message = error.response?.data?.error || error.message || 'Failed to fetch workspace';
+      console.error('Failed to fetch workspace:', error);
       setError(message);
       toast.error(message);
-    } finally {
       setLoading(false);
+    } finally {
+      isFetching.current = false;
     }
   };
 
   useEffect(() => {
     fetchWorkspace();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   return {
@@ -153,20 +178,28 @@ export function useWorkspace(id: string | null) {
  */
 export function useWorkspaceMembers(workspaceId: string | null) {
   const api = useApi();
+  const isFetching = useRef(false);
   const { members, setMembers, addMember, removeMember, updateMemberRole, setLoading } = useWorkspaceStore();
 
   const fetchMembers = async () => {
-    if (!workspaceId) return;
+    if (!workspaceId || isFetching.current || fetchedMemberWorkspaceIds.has(workspaceId)) {
+      return;
+    }
 
+    isFetching.current = true;
     try {
       setLoading(true);
       const data = await api.get<WorkspaceMember[]>(`/api/workspaces/${workspaceId}/members`);
       setMembers(data);
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to fetch members';
-      toast.error(message);
-    } finally {
+      fetchedMemberWorkspaceIds.add(workspaceId);
       setLoading(false);
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.message || 'Failed to fetch members';
+      console.error('Failed to fetch members:', error);
+      toast.error(message);
+      setLoading(false);
+    } finally {
+      isFetching.current = false;
     }
   };
 
@@ -181,13 +214,13 @@ export function useWorkspaceMembers(workspaceId: string | null) {
       );
       addMember(member);
       toast.success('Member added successfully');
+      setLoading(false);
       return member;
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to add member';
+      const message = error.response?.data?.error || error.message || 'Failed to add member';
       toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+      throw error;
     }
   };
 
@@ -199,12 +232,12 @@ export function useWorkspaceMembers(workspaceId: string | null) {
       await api.delete(`/api/workspaces/${workspaceId}/members/${memberId}`);
       removeMember(memberId);
       toast.success('Member removed successfully');
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to remove member';
-      toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.message || 'Failed to remove member';
+      toast.error(message);
+      setLoading(false);
+      throw error;
     }
   };
 
@@ -216,17 +249,18 @@ export function useWorkspaceMembers(workspaceId: string | null) {
       await api.patch(`/api/workspaces/${workspaceId}/members/${memberId}`, { role });
       updateMemberRole(memberId, role);
       toast.success('Role updated successfully');
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Failed to update role';
-      toast.error(message);
-      throw error;
-    } finally {
       setLoading(false);
+    } catch (error: any) {
+      const message = error.response?.data?.error || error.message || 'Failed to update role';
+      toast.error(message);
+      setLoading(false);
+      throw error;
     }
   };
 
   useEffect(() => {
     fetchMembers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId]);
 
   return {

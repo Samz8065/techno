@@ -151,7 +151,8 @@ export default function WorkspaceDetailPage() {
               {workspace.projects && workspace.projects.length > 0 ? (
                 <div className="space-y-3">
                   {workspace.projects.slice(0, 5).map((project: any) => (
-                    <div
+                    <Link
+                      href={`/dashboard/${workspaceId}/projects/${project.id}`}
                       key={project.id}
                       className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors cursor-pointer"
                     >
@@ -171,7 +172,7 @@ export default function WorkspaceDetailPage() {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               ) : (

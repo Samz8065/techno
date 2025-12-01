@@ -12,6 +12,7 @@ export function AuthDebug() {
   const [apiUrl, setApiUrl] = useState("");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setApiUrl(process.env.NEXT_PUBLIC_API_URL || "NOT SET");
   }, []);
 
