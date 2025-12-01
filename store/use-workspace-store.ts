@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { create } from 'zustand';
-import { Workspace, WorkspaceMember } from '@/types/workspace';
+import { create } from "zustand";
+import { Workspace, WorkspaceMember } from "@/types/workspace";
 
 interface WorkspaceStore {
   // State
@@ -11,6 +11,7 @@ interface WorkspaceStore {
   error: string | null;
 
   // Actions
+
   setWorkspaces: (workspaces: Workspace[]) => void;
   addWorkspace: (workspace: Workspace) => void;
   updateWorkspace: (id: string, updates: Partial<Workspace>) => void;
@@ -23,6 +24,7 @@ interface WorkspaceStore {
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   reset: () => void;
+  fetchWorkspace: (id: string) => Promise<void>;
 }
 
 const initialState = {
@@ -87,4 +89,25 @@ export const useWorkspaceStore = create<WorkspaceStore>((set) => ({
   setError: (error) => set({ error }),
 
   reset: () => set(initialState),
+
+  fetchWorkspace: async (id) => {
+    try {
+      set({ loading: true, error: null });
+
+      const res = await fetch(`/api/workspaces/${id}`);
+      if (!res.ok) throw new Error("Failed to fetch workspace");
+
+      const workspace = await res.json();
+
+      set({
+        currentWorkspace: workspace,
+        loading: false,
+      });
+    } catch (err: any) {
+      set({
+        error: err.message || "Something went wrong",
+        loading: false,
+      });
+    }
+  },
 }));

@@ -134,10 +134,12 @@ app.set('io', io);
 import authRoutes from './routes/auth.routes';
 import workspaceRoutes from './routes/workspace.routes';
 import inviteRoutes from './routes/invite.routes';
+import projectRoutes from './routes/project.routes';
 
 app.use('/api/invites', inviteRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
+app.use('/api', projectRoutes);
 
 // ══════════════════════════════════════════════
 // ERROR HANDLING MIDDLEWARE

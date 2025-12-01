@@ -3,7 +3,7 @@ import { Request, Response, NextFunction } from "express";
 import { prisma } from "../config/db";
 import { logger } from "../utils/logger";
 import { ResponseHandler } from "../utils/resonse";
-import { getAuth } from "@clerk/express";
+import { getAuth, clerkClient } from "@clerk/express";
 
 // Extend Express Request typings
 declare global {
@@ -11,7 +11,7 @@ declare global {
     interface Request {
       auth?: {
         userId: string;
-        sessionId: string;
+        sessionId: string | null;
       };
       user?: {
         id: string;
@@ -26,22 +26,19 @@ declare global {
 
 /**
  * ⛔ Require Auth Middleware
- * - Rejects request if user is not authenticated
+ * Rejects request if unauthenticated
  */
-export const requireAuth = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const requireAuth = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { userId, sessionId } = getAuth(req);
+    const auth = req.auth ?? getAuth(req);
 
-    if (!userId) {
+    
+    if (!auth.userId) {
       return ResponseHandler.unauthorized(res, "Unauthorized");
     }
 
-    const user = await prisma.user.findUnique({
-      where: { clerkId: userId },
+    let user = await prisma.user.findUnique({
+      where: { clerkId: auth.userId },
       select: {
         id: true,
         clerkId: true,
@@ -52,11 +49,33 @@ export const requireAuth = async (
     });
 
     if (!user) {
-      logger.error("User not found in DB", { userId });
-      return ResponseHandler.unauthorized(res, "User not found");
+      logger.info(`User ${auth.userId} not in DB — creating via JIT provisioning...`);
+
+      try {
+        const clerkUser = await clerkClient.users.getUser(auth.userId);
+        const email = clerkUser.emailAddresses?.[0]?.emailAddress ?? "";
+        const name = `${clerkUser.firstName ?? ""} ${clerkUser.lastName ?? ""}`.trim() || "User";
+        const avatarUrl = clerkUser.imageUrl ?? null;
+
+        user = await prisma.user.create({
+          data: { clerkId: auth.userId, email, name, avatarUrl },
+          select: {
+            id: true,
+            clerkId: true,
+            email: true,
+            name: true,
+            avatarUrl: true,
+          },
+        });
+
+        logger.info(`🆕 User ${auth.userId} synced to DB via JIT provisioning`);
+      } catch (createError) {
+        logger.error("Failed to create user via JIT provisioning", createError);
+        return ResponseHandler.error(res, "Failed to sync user", 500);
+      }
     }
 
-    req.auth = { userId, sessionId: sessionId as string };
+    req.auth = { userId: auth.userId, sessionId: auth.sessionId ?? null };
     req.user = user;
 
     next();
@@ -68,20 +87,15 @@ export const requireAuth = async (
 
 /**
  * 🟦 Optional Auth Middleware
- * - Doesn't reject request if user isn't authenticated
- * - Just adds user object if valid token exists
+ * Does NOT block unauthenticated requests
  */
-export const optionalAuth = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const optionalAuth = async (req: Request, _res: Response, next: NextFunction) => {
   try {
-    const { userId, sessionId } = getAuth(req);
+    const auth = req.auth ?? getAuth(req);
 
-    if (userId) {
-      const user = await prisma.user.findUnique({
-        where: { clerkId: userId },
+    if (auth.userId) {
+      let user = await prisma.user.findUnique({
+        where: { clerkId: auth.userId },
         select: {
           id: true,
           clerkId: true,
@@ -91,13 +105,39 @@ export const optionalAuth = async (
         },
       });
 
+      if (!user) {
+        logger.info(`User ${auth.userId} not in DB — creating via JIT provisioning...`);
+
+        try {
+          const clerkUser = await clerkClient.users.getUser(auth.userId);
+          const email = clerkUser.emailAddresses?.[0]?.emailAddress ?? "";
+          const name = `${clerkUser.firstName ?? ""} ${clerkUser.lastName ?? ""}`.trim() || "User";
+          const avatarUrl = clerkUser.imageUrl ?? null;
+
+          user = await prisma.user.create({
+            data: { clerkId: auth.userId, email, name, avatarUrl },
+            select: {
+              id: true,
+              clerkId: true,
+              email: true,
+              name: true,
+              avatarUrl: true,
+            },
+          });
+
+          logger.info(`🆕 User ${auth.userId} synced to DB via JIT provisioning`);
+        } catch (createError) {
+          logger.debug("Optional auth: Failed to create user, ignoring", createError);
+        }
+      }
+
       if (user) {
-        req.auth = { userId, sessionId: sessionId as string };
+        req.auth = { userId: auth.userId, sessionId: auth.sessionId ?? null };
         req.user = user;
       }
     }
   } catch (err) {
-    logger.debug("Optional auth failed (ignored)", err);
+    logger.debug("Optional auth failed but ignored", err);
   }
 
   next();

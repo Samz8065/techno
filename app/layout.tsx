@@ -48,7 +48,7 @@ export default function RootLayout({
               </SignUpButton>
             </SignedOut>
           </header>
-          <Navbar />
+          {/* <Navbar /> */}
           {children}
           <Toaster position="top-right" richColors />
           <AuthDebug />

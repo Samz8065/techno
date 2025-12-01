@@ -154,16 +154,18 @@ export const getWorkspace = asyncHandler(async (req: Request, res: Response) => 
         },
       },
       projects: {
-        select: {
-          id: true,
-          name: true,
-          key: true,
-          status: true,
-          color: true,
-          createdAt: true,
-        },
-        orderBy: {
-          createdAt: 'desc',
+        orderBy: { createdAt: 'desc' },
+        include: {
+          creator: {
+            select: { id: true, name: true, email: true, avatarUrl: true },
+          },
+          _count: {
+            select: {
+              boards: true,
+              documents: true,
+              uploads: true,
+            },
+          },
         },
       },
       _count: {
@@ -180,9 +182,7 @@ export const getWorkspace = asyncHandler(async (req: Request, res: Response) => 
   }
 
   // Check if user has access
-  const hasAccess = workspace.ownerId === userId || 
-    workspace.members.some(m => m.userId === userId);
-
+  const hasAccess = workspace.ownerId === userId || workspace.members.some(m => m.userId === userId);
   if (!hasAccess) {
     throw new AuthorizationError('You do not have access to this workspace');
   }
@@ -191,6 +191,7 @@ export const getWorkspace = asyncHandler(async (req: Request, res: Response) => 
 
   return ResponseHandler.success(res, workspace, 'Workspace retrieved successfully');
 });
+
 
 /**
  * PATCH /api/workspaces/:id

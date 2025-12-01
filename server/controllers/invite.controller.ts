@@ -120,7 +120,8 @@ export const createInvite = asyncHandler(async (req: Request, res: Response) => 
   });
 
   // Send email notification
-  const inviteUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}`;
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const inviteUrl = `${baseUrl}/invite/${token}`;
   
   await sendInviteEmail({
     to: email,
