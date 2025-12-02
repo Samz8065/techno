@@ -32,7 +32,6 @@ export const requireAuth = async (req: Request, res: Response, next: NextFunctio
   try {
     const auth = req.auth ?? getAuth(req);
 
-    
     if (!auth.userId) {
       return ResponseHandler.unauthorized(res, "Unauthorized");
     }

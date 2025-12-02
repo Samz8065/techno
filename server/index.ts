@@ -1,13 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import express, { Application, Request, Response, NextFunction } from 'express';
 import { createServer } from 'http';
-import { Server } from 'socket.io';
+import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import compression from 'compression';
 import rateLimit from 'express-rate-limit';
-import dotenv from 'dotenv';
 import { clerkMiddleware } from '@clerk/express';
+import { initializeSocket } from './socket';
 import { prisma, connectMongoDB, disconnectDatabases } from './config/db';
 
 // Load environment variables
@@ -18,13 +19,7 @@ const app: Application = express();
 const httpServer = createServer(app);
 
 // Initialize Socket.io
-const io = new Server(httpServer, {
-  cors: {
-    origin: '*',
-    methods: ['GET', 'POST'],
-    credentials: true,
-  },
-});
+const io = initializeSocket(httpServer);
 
 const PORT = process.env.PORT || 4000;
 
@@ -38,7 +33,7 @@ app.use(helmet({
 }));
 
 app.use(cors({
-  origin: '*',
+  origin: 'http://localhost:3000',
   credentials: true,
 }));
 
@@ -109,21 +104,7 @@ app.get('/health', async (req: Request, res: Response) => {
 // SOCKET.IO CONFIGURATION
 // ══════════════════════════════════════════════
 
-io.on('connection', (socket) => {
-  console.log('✅ Socket connected:', socket.id);
-
-  socket.on('ping', () => {
-    socket.emit('pong', { timestamp: Date.now() });
-  });
-
-  socket.on('disconnect', (reason) => {
-    console.log('🔌 Socket disconnected:', socket.id, '- Reason:', reason);
-  });
-
-  socket.on('error', (error) => {
-    console.error('❌ Socket error:', error);
-  });
-});
+// Socket.io is initialized above via initializeSocket(httpServer)
 
 app.set('io', io);
 
@@ -135,11 +116,16 @@ import authRoutes from './routes/auth.routes';
 import workspaceRoutes from './routes/workspace.routes';
 import inviteRoutes from './routes/invite.routes';
 import projectRoutes from './routes/project.routes';
+import boardRoutes from './routes/board.routes';
+import taskRoutes from './routes/task.routes';
+
 
 app.use('/api/invites', inviteRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
 app.use('/api', projectRoutes);
+app.use('/api', boardRoutes);
+app.use('/api/tasks', taskRoutes);
 
 // ══════════════════════════════════════════════
 // ERROR HANDLING MIDDLEWARE

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useProject } from '@/hooks/use-projects';
 import { Button } from '@/components/ui/button';
+import { CreateBoardDialog } from '@/app/components/board/create-board-dialog';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -139,19 +140,22 @@ export default function ProjectDetailPage() {
                   <CardTitle>Boards</CardTitle>
                   <CardDescription>Kanban boards and task lists</CardDescription>
                 </div>
-                <Button size="sm">
-                  <Plus className="h-4 w-4 mr-2" />
-                  New Board
-                </Button>
+                <CreateBoardDialog projectId={projectId} workspaceId={workspaceId}>
+                  <Button size="sm">
+                    <Plus className="h-4 w-4 mr-2" />
+                    New Board
+                  </Button>
+                </CreateBoardDialog>
               </div>
             </CardHeader>
             <CardContent>
               {project.boards && project.boards.length > 0 ? (
                 <div className="space-y-3">
                   {project.boards.map((board: any) => (
-                    <div
+                    <Link
+                      href={`/dashboard/${workspaceId}/projects/${projectId}/boards/${board.id}`}
                       key={board.id}
-                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors cursor-pointer"
+                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors cursor-pointer block"
                     >
                       <div className="flex items-center gap-3">
                         <LayoutDashboard className="h-5 w-5 text-muted-foreground" />
@@ -162,7 +166,7 @@ export default function ProjectDetailPage() {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               ) : (
