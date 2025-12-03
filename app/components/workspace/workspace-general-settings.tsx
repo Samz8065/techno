@@ -68,22 +68,22 @@ export function WorkspaceGeneralSettings({ workspace }: WorkspaceGeneralSettings
   return (
     <Card>
       <CardHeader>
-        <CardTitle>General Settings</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-lg sm:text-xl">General Settings</CardTitle>
+        <CardDescription className="text-sm">
           Update your workspace name, description, and logo
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="flex items-center gap-6">
-              <Avatar className="h-20 w-20">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+              <Avatar className="h-16 w-16 sm:h-20 sm:w-20 flex-shrink-0">
                 <AvatarImage src={form.watch('logoUrl') || workspace.logoUrl || undefined} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
+                <AvatarFallback className="bg-primary text-primary-foreground text-xl sm:text-2xl">
                   {getInitials(form.watch('name'))}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1">
+              <div className="flex-1 w-full">
                 <FormField
                   control={form.control}
                   name="logoUrl"
@@ -93,12 +93,12 @@ export function WorkspaceGeneralSettings({ workspace }: WorkspaceGeneralSettings
                       <FormControl>
                         <div className="flex gap-2">
                           <Input placeholder="https://example.com/logo.png" {...field} />
-                          <Button type="button" variant="outline" size="icon">
+                          <Button type="button" variant="outline" size="icon" className="flex-shrink-0">
                             <Upload className="h-4 w-4" />
                           </Button>
                         </div>
                       </FormControl>
-                      <FormDescription>
+                      <FormDescription className="text-xs">
                         Enter a URL or upload an image (upload feature coming soon)
                       </FormDescription>
                       <FormMessage />
@@ -117,7 +117,7 @@ export function WorkspaceGeneralSettings({ workspace }: WorkspaceGeneralSettings
                   <FormControl>
                     <Input placeholder="My Awesome Workspace" {...field} />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     This is your workspace&apos;s visible name within Nexus.
                   </FormDescription>
                   <FormMessage />
@@ -139,7 +139,7 @@ export function WorkspaceGeneralSettings({ workspace }: WorkspaceGeneralSettings
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     Help your team understand what this workspace is for.
                   </FormDescription>
                   <FormMessage />
@@ -147,11 +147,11 @@ export function WorkspaceGeneralSettings({ workspace }: WorkspaceGeneralSettings
               )}
             />
 
-            <div className="flex justify-between items-center pt-4 border-t">
-              <p className="text-sm text-muted-foreground">
-                Workspace ID: <code className="bg-muted px-2 py-1 rounded">{workspace.id}</code>
+            <div className="flex flex-col gap-3 pt-4 border-t sm:flex-row sm:justify-between sm:items-center">
+              <p className="text-xs sm:text-sm text-muted-foreground order-2 sm:order-1">
+                Workspace ID: <code className="bg-muted px-2 py-1 rounded text-xs break-all">{workspace.id}</code>
               </p>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" disabled={loading} size="sm" className="w-full sm:w-auto order-1 sm:order-2">
                 {loading ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>

@@ -102,24 +102,24 @@ export function WorkspaceMembersSettings({ workspace, members }: WorkspaceMember
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <CardTitle>Members</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-lg sm:text-xl">Members</CardTitle>
+            <CardDescription className="text-sm">
               Manage who has access to this workspace
             </CardDescription>
           </div>
           <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button size="sm" className="w-full sm:w-auto">
                 <UserPlus className="h-4 w-4 mr-2" />
                 Invite Member
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-[95vw] sm:max-w-[500px]">
               <DialogHeader>
-                <DialogTitle>Invite Member</DialogTitle>
-                <DialogDescription>
+                <DialogTitle className="text-lg sm:text-xl">Invite Member</DialogTitle>
+                <DialogDescription className="text-sm">
                   Send an invitation to join this workspace
                 </DialogDescription>
               </DialogHeader>
@@ -147,15 +147,17 @@ export function WorkspaceMembersSettings({ workspace, members }: WorkspaceMember
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex justify-end gap-3 pt-4">
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-2">
                   <Button
                     variant="outline"
                     onClick={() => setInviteOpen(false)}
                     disabled={inviting}
+                    size="sm"
+                    className="w-full sm:w-auto"
                   >
                     Cancel
                   </Button>
-                  <Button onClick={handleInvite} disabled={inviting}>
+                  <Button onClick={handleInvite} disabled={inviting} size="sm" className="w-full sm:w-auto">
                     <Mail className="h-4 w-4 mr-2" />
                     {inviting ? 'Sending...' : 'Send Invite'}
                   </Button>
@@ -166,24 +168,24 @@ export function WorkspaceMembersSettings({ workspace, members }: WorkspaceMember
         </div>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {members.map((member) => {
             const isOwner = member.userId === workspace.ownerId;
             
             return (
               <div
                 key={member.id}
-                className="flex items-center justify-between p-4 rounded-lg border"
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 sm:p-4 rounded-lg border"
               >
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-10 w-10">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <Avatar className="h-9 w-9 sm:h-10 sm:w-10 flex-shrink-0">
                     <AvatarImage src={member.user?.avatarUrl || undefined} />
                     <AvatarFallback>
                       {getInitials(member.user?.name || member.user?.email || 'U')}
                     </AvatarFallback>
                   </Avatar>
-                  <div>
-                    <p className="font-medium">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-sm sm:text-base truncate">
                       {member.user?.name || 'Unknown User'}
                       {isOwner && (
                         <Badge variant="secondary" className="ml-2 text-xs">
@@ -191,21 +193,21 @@ export function WorkspaceMembersSettings({ workspace, members }: WorkspaceMember
                         </Badge>
                       )}
                     </p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs sm:text-sm text-muted-foreground truncate">
                       {member.user?.email}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                   <Select
                     value={member.role}
                     onValueChange={(value) => handleRoleChange(member.id, value)}
                     disabled={isOwner}
                   >
-                    <SelectTrigger className="w-32">
+                    <SelectTrigger className="w-full sm:w-32 h-9">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent align="end">
                       <SelectItem value="admin">Admin</SelectItem>
                       <SelectItem value="member">Member</SelectItem>
                       <SelectItem value="viewer">Viewer</SelectItem>
@@ -214,7 +216,7 @@ export function WorkspaceMembersSettings({ workspace, members }: WorkspaceMember
                   {!isOwner && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
+                        <Button variant="ghost" size="icon" className="h-9 w-9">
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

@@ -10,6 +10,7 @@ import { TaskCard } from './task-card';
 import { CreateTaskDialog } from './create-task-dialog';
 import { CreateColumnDialog } from './create-column-dialog';
 import { TaskDetailDialog } from './task-detail-dialog';
+import { BoardSettingsDialog } from './board-settings-dialog';
 import { useBoardStore } from '@/store/use-board-store';
 import { useTasks } from '@/hooks/use-tasks';
 import type { Task } from '@/types/board';
@@ -25,6 +26,7 @@ export function KanbanBoard({ boardId }: KanbanBoardProps) {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [createTaskColumnId, setCreateTaskColumnId] = useState<string | null>(null);
   const [showCreateColumn, setShowCreateColumn] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const handleDragEnd = async (result: DropResult) => {
     const { source, destination, draggableId } = result;
@@ -53,21 +55,27 @@ export function KanbanBoard({ boardId }: KanbanBoardProps) {
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between border-b px-6 py-4">
+      <div className="flex items-center justify-between border-b px-4 sm:px-6 py-3 sm:py-4">
         <div>
-          <h2 className="text-2xl font-bold">Board</h2>
-          <p className="text-sm text-muted-foreground">
+          <h2 className="text-xl sm:text-2xl font-bold">Board</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             {columns.length} columns · {columns.reduce((acc, col) => acc + col.tasks.length, 0)} tasks
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => setShowSettings(true)} className="hidden xs:flex">
             <Settings className="mr-2 h-4 w-4" />
             Settings
           </Button>
-          <Button size="sm" onClick={() => setShowCreateColumn(true)}>
+          <Button variant="outline" size="icon" onClick={() => setShowSettings(true)} className="xs:hidden h-8 w-8">
+            <Settings className="h-4 w-4" />
+          </Button>
+          <Button size="sm" onClick={() => setShowCreateColumn(true)} className="hidden sm:flex">
             <Plus className="mr-2 h-4 w-4" />
             Add Column
+          </Button>
+          <Button size="icon" onClick={() => setShowCreateColumn(true)} className="sm:hidden h-8 w-8">
+            <Plus className="h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -76,14 +84,13 @@ export function KanbanBoard({ boardId }: KanbanBoardProps) {
       <div className="flex-1 overflow-hidden">
         <DragDropContext onDragEnd={handleDragEnd}>
           <ScrollArea className="h-full w-full">
-            <div className="flex gap-4 p-6">
+            <div className="flex gap-3 sm:gap-4 p-4 sm:p-6">
               {columns.map((column) => (
                 <Droppable key={column.id} droppableId={column.id}>
                   {(provided, snapshot) => (
                     <div
                       ref={provided.innerRef}
                       {...provided.droppableProps}
-                      className="flex-shrink-0"
                     >
                       <KanbanColumn
                         column={column}
@@ -140,6 +147,12 @@ export function KanbanBoard({ boardId }: KanbanBoardProps) {
         task={selectedTask}
         open={!!selectedTask}
         onClose={() => setSelectedTask(null)}
+      />
+
+      <BoardSettingsDialog
+        boardId={boardId}
+        open={showSettings}
+        onClose={() => setShowSettings(false)}
       />
     </div>
   );

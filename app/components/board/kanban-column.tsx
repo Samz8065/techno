@@ -31,23 +31,23 @@ export function KanbanColumn({
   const isOverLimit = column.limit ? taskCount >= column.limit : false;
 
   return (
-    <div className="w-[320px]">
+    <div className="w-[280px] sm:w-[320px] flex-shrink-0">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           {column.color && (
             <div
-              className="h-3 w-3 rounded-full"
+              className="h-3 w-3 rounded-full flex-shrink-0"
               style={{ backgroundColor: column.color }}
             />
           )}
-          <h3 className="font-semibold">{column.name}</h3>
-          <Badge variant="secondary" className="text-xs">
+          <h3 className="font-semibold truncate">{column.name}</h3>
+          <Badge variant="secondary" className="text-xs flex-shrink-0">
             {taskCount}
             {column.limit && `/${column.limit}`}
           </Badge>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 flex-shrink-0">
           <Button
             variant="ghost"
             size="icon"
@@ -69,7 +69,7 @@ export function KanbanColumn({
                 <Edit3 className="mr-2 h-4 w-4" />
                 Edit Column
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              < DropdownMenuSeparator />
               <DropdownMenuItem className="text-destructive">
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete Column
@@ -81,7 +81,7 @@ export function KanbanColumn({
 
       <div
         className={cn(
-          'min-h-[400px] rounded-lg border-2 border-dashed bg-muted/20 p-2 transition-colors',
+          'min-h-[300px] sm:min-h-[400px] rounded-lg border-2 border-dashed bg-muted/20 p-2 transition-colors',
           isDraggingOver && 'border-primary bg-primary/5',
           isOverLimit && 'border-destructive bg-destructive/5'
         )}
@@ -95,4 +95,3 @@ export function KanbanColumn({
     </div>
   );
 }
-

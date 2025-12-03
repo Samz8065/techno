@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
-import { useProjects } from '@/hooks/use-project';
+import { useProjects } from '@/hooks/use-projects';
 import { CreateProjectDto } from '@/types/project';
 import { cn } from '@/lib/utils';
 

@@ -30,41 +30,41 @@ export default function WorkspacesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-between mb-8">
+      <div className="container mx-auto py-6 sm:py-8 px-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Workspaces</h1>
-            <p className="text-muted-foreground mt-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Workspaces</h1>
+            <p className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2">
               Select a workspace to get started or create a new one
             </p>
           </div>
           <CreateWorkspaceDialog>
-            <Button size="lg">
-              <Plus className="h-5 w-5 mr-2" />
+            <Button size="sm" className="sm:size-lg w-full sm:w-auto">
+              <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
               New Workspace
             </Button>
           </CreateWorkspaceDialog>
         </div>
 
         {workspaces.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="rounded-full bg-muted p-6 mb-4">
-              <Plus className="h-12 w-12 text-muted-foreground" />
+          <div className="flex flex-col items-center justify-center py-12 sm:py-20 text-center px-4">
+            <div className="rounded-full bg-muted p-4 sm:p-6 mb-4">
+              <Plus className="h-8 w-8 sm:h-12 sm:w-12 text-muted-foreground" />
             </div>
-            <h2 className="text-2xl font-semibold mb-2">No workspaces yet</h2>
-            <p className="text-muted-foreground mb-6 max-w-sm">
+            <h2 className="text-xl sm:text-2xl font-semibold mb-2">No workspaces yet</h2>
+            <p className="text-sm sm:text-base text-muted-foreground mb-6 max-w-sm">
               Get started by creating your first workspace to organize your projects
               and collaborate with your team.
             </p>
             <CreateWorkspaceDialog>
-              <Button size="lg">
-                <Plus className="h-5 w-5 mr-2" />
+              <Button size="sm" className="sm:size-lg w-full max-w-xs sm:w-auto">
+                <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
                 Create Your First Workspace
               </Button>
             </CreateWorkspaceDialog>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {workspaces.map((workspace) => (
               <WorkspaceCard key={workspace.id} workspace={workspace} />
             ))}

@@ -49,31 +49,33 @@ export default function WorkspaceDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16">
+        <div className="container mx-auto px-4 py-4 sm:py-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <Avatar className="h-12 w-12 sm:h-16 sm:w-16 flex-shrink-0">
                 <AvatarImage src={workspace.logoUrl || undefined} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-xl">
+                <AvatarFallback className="bg-primary text-primary-foreground text-lg sm:text-xl">
                   {getInitials(workspace.name)}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <h1 className="text-3xl font-bold">{workspace.name}</h1>
-                <p className="text-muted-foreground">{workspace.description}</p>
+              <div className="min-w-0 flex-1">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold truncate">{workspace.name}</h1>
+                <p className="text-sm sm:text-base text-muted-foreground line-clamp-1">{workspace.description}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Link href={`/dashboard/${workspaceId}/projects`}>
-                <Button variant="outline" size="sm">
-                  <FolderKanban className="h-4 w-4 mr-2" />
-                  View All Projects
+            <div className="flex items-center gap-2 sm:flex-shrink-0">
+              <Link href={`/dashboard/${workspaceId}/projects`} className="flex-1 sm:flex-initial">
+                <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                  <FolderKanban className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">View All Projects</span>
+                  <span className="sm:hidden">Projects</span>
                 </Button>
               </Link>
-              <Link href={`/dashboard/${workspaceId}/settings`}>
-                <Button variant="outline" size="sm">
-                  <Settings className="h-4 w-4 mr-2" />
-                  Settings
+              <Link href={`/dashboard/${workspaceId}/settings`} className="flex-1 sm:flex-initial">
+                <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                  <Settings className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Settings</span>
+                  <span className="sm:hidden">Settings</span>
                 </Button>
               </Link>
             </div>
@@ -81,8 +83,8 @@ export default function WorkspaceDetailPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
@@ -113,7 +115,7 @@ export default function WorkspaceDetailPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="sm:col-span-2 lg:col-span-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Plan</CardTitle>
               <Badge variant="secondary">{workspace.plan}</Badge>
@@ -129,10 +131,10 @@ export default function WorkspaceDetailPage() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <CardTitle>Recent Projects</CardTitle>
                   <CardDescription>
@@ -140,7 +142,7 @@ export default function WorkspaceDetailPage() {
                   </CardDescription>
                 </div>
                 <CreateProjectDialog workspaceId={workspaceId}>
-                  <Button size="sm">
+                  <Button size="sm" className="w-full sm:w-auto">
                     <Plus className="h-4 w-4 mr-2" />
                     New Project
                   </Button>
@@ -156,18 +158,18 @@ export default function WorkspaceDetailPage() {
                       key={project.id}
                       className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className="w-10 h-10 rounded-md flex items-center justify-center text-white font-semibold"
+                          className="w-8 h-8 sm:w-10 sm:h-10 rounded-md flex items-center justify-center text-white font-semibold text-sm flex-shrink-0"
                           style={{
                             backgroundColor: project.color || "#3b82f6",
                           }}
                         >
                           {project.key}
                         </div>
-                        <div>
-                          <p className="font-medium">{project.name}</p>
-                          <p className="text-xs text-muted-foreground">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium truncate">{project.name}</p>
+                          <p className="text-xs text-muted-foreground truncate">
                             {project.key} • {project.status}
                           </p>
                         </div>
@@ -189,13 +191,13 @@ export default function WorkspaceDetailPage() {
 
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <CardTitle>Team Members</CardTitle>
                   <CardDescription>People in this workspace</CardDescription>
                 </div>
                 <Link href={`/dashboard/${workspaceId}/settings?tab=members`}>
-                  <Button size="sm" variant="outline">
+                  <Button size="sm" variant="outline" className="w-full sm:w-auto">
                     <UserPlus className="h-4 w-4 mr-2" />
                     Invite
                   </Button>
@@ -208,10 +210,10 @@ export default function WorkspaceDetailPage() {
                   {workspace.members.slice(0, 5).map((member) => (
                     <div
                       key={member.id}
-                      className="flex items-center justify-between p-3 rounded-lg border"
+                      className="flex items-center justify-between p-3 rounded-lg border gap-3"
                     >
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <Avatar className="h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0">
                           <AvatarImage
                             src={member.user?.avatarUrl || undefined}
                           />
@@ -221,16 +223,16 @@ export default function WorkspaceDetailPage() {
                             )}
                           </AvatarFallback>
                         </Avatar>
-                        <div>
-                          <p className="font-medium text-sm">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-sm truncate">
                             {member.user?.name || "Unknown"}
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-xs text-muted-foreground truncate">
                             {member.user?.email}
                           </p>
                         </div>
                       </div>
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="text-xs flex-shrink-0">
                         {member.role}
                       </Badge>
                     </div>

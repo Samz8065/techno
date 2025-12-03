@@ -8,9 +8,8 @@ import {
 } from '@clerk/nextjs'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
-import { Navbar } from './components/navbar'
 import { AuthSyncProvider } from './components/auth-sync-provider'
-import { AuthDebug } from './components/auth-debug'
+// import { AuthDebug } from './components/auth-debug'
 import { Toaster } from '@/components/ui/sonner'
 
 const geistSans = Geist({
@@ -48,10 +47,9 @@ export default function RootLayout({
               </SignUpButton>
             </SignedOut>
           </header>
-          {/* <Navbar /> */}
           {children}
           <Toaster position="top-right" richColors />
-          <AuthDebug />
+          {/* <AuthDebug /> */}
         </body>
       </html>
     </ClerkProvider>

@@ -102,35 +102,35 @@ export default function ProjectSettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b">
-        <div className="container mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold">Project Settings</h1>
-          <p className="text-muted-foreground mt-1">
+        <div className="container mx-auto px-4 py-4 sm:py-6">
+          <h1 className="text-2xl sm:text-3xl font-bold">Project Settings</h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">
             Manage your project settings and preferences
           </p>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 max-w-4xl space-y-6">
+      <div className="container mx-auto px-4 py-6 sm:py-8 max-w-4xl space-y-4 sm:space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>General Settings</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-lg sm:text-xl">General Settings</CardTitle>
+            <CardDescription className="text-sm">
               Update your project name, description, and appearance
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="flex items-center gap-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
                   <div
-                    className="w-20 h-20 rounded-xl flex items-center justify-center text-white font-bold text-2xl"
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg sm:rounded-xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl flex-shrink-0"
                     style={{ backgroundColor: form.watch('color') || project.color || '#3b82f6' }}
                   >
                     {project.key}
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-medium mb-2">Project Key</p>
-                    <Badge variant="secondary" className="text-sm">
+                    <Badge variant="secondary" className="text-xs sm:text-sm">
                       {project.key}
                     </Badge>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -148,7 +148,7 @@ export default function ProjectSettingsPage() {
                       <FormControl>
                         <Input placeholder="My Awesome Project" {...field} />
                       </FormControl>
-                      <FormDescription>
+                      <FormDescription className="text-xs">
                         This is your project&apos;s visible name.
                       </FormDescription>
                       <FormMessage />
@@ -170,7 +170,7 @@ export default function ProjectSettingsPage() {
                           {...field}
                         />
                       </FormControl>
-                      <FormDescription>
+                      <FormDescription className="text-xs">
                         Help your team understand what this project is about.
                       </FormDescription>
                       <FormMessage />
@@ -185,12 +185,12 @@ export default function ProjectSettingsPage() {
                     <FormItem>
                       <FormLabel>Project Color</FormLabel>
                       <FormControl>
-                        <div className="flex gap-2">
+                        <div className="flex gap-1.5 sm:gap-2 flex-wrap">
                           {colors.map((color) => (
                             <button
                               key={color}
                               type="button"
-                              className={`w-10 h-10 rounded-md transition-all ${
+                              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-md transition-all ${
                                 field.value === color
                                   ? 'ring-2 ring-offset-2 ring-primary scale-110'
                                   : 'hover:scale-105'
@@ -201,7 +201,7 @@ export default function ProjectSettingsPage() {
                           ))}
                         </div>
                       </FormControl>
-                      <FormDescription>
+                      <FormDescription className="text-xs">
                         Choose a color to help identify your project
                       </FormDescription>
                       <FormMessage />
@@ -210,7 +210,7 @@ export default function ProjectSettingsPage() {
                 />
 
                 <div className="flex justify-end pt-4 border-t">
-                  <Button type="submit" disabled={loading}>
+                  <Button type="submit" disabled={loading} size="sm" className="w-full sm:w-auto">
                     {loading ? 'Saving...' : 'Save Changes'}
                   </Button>
                 </div>
@@ -221,8 +221,8 @@ export default function ProjectSettingsPage() {
 
         <Card className="border-orange-500">
           <CardHeader>
-            <CardTitle className="text-orange-600">Project Actions</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-orange-600 text-lg sm:text-xl">Project Actions</CardTitle>
+            <CardDescription className="text-sm">
               Archive or delete this project
             </CardDescription>
           </CardHeader>
@@ -233,7 +233,7 @@ export default function ProjectSettingsPage() {
                 <p className="text-sm text-muted-foreground mb-4">
                   Restore this project to make it active again.
                 </p>
-                <Button onClick={handleRestore} disabled={loading}>
+                <Button onClick={handleRestore} disabled={loading} size="sm" className="w-full sm:w-auto">
                   <Archive className="h-4 w-4 mr-2" />
                   Restore Project
                 </Button>
@@ -244,7 +244,7 @@ export default function ProjectSettingsPage() {
                 <p className="text-sm text-muted-foreground mb-4">
                   Archive this project to hide it from active projects. You can restore it later.
                 </p>
-                <Button variant="outline" onClick={handleArchive} disabled={loading}>
+                <Button variant="outline" onClick={handleArchive} disabled={loading} size="sm" className="w-full sm:w-auto">
                   <Archive className="h-4 w-4 mr-2" />
                   Archive Project
                 </Button>
@@ -255,8 +255,8 @@ export default function ProjectSettingsPage() {
 
         <Card className="border-destructive">
           <CardHeader>
-            <CardTitle className="text-destructive">Danger Zone</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-destructive text-lg sm:text-xl">Danger Zone</CardTitle>
+            <CardDescription className="text-sm">
               Permanently delete this project
             </CardDescription>
           </CardHeader>
@@ -265,7 +265,7 @@ export default function ProjectSettingsPage() {
             <p className="text-sm text-muted-foreground mb-4">
               Once you delete a project, there is no going back. Please be certain.
             </p>
-            <Button variant="destructive" onClick={handleDelete} disabled={loading}>
+            <Button variant="destructive" onClick={handleDelete} disabled={loading} size="sm" className="w-full sm:w-auto">
               <Trash2 className="h-4 w-4 mr-2" />
               Delete Project
             </Button>

@@ -107,15 +107,15 @@ export function CreateProjectDialog({ workspaceId, children }: CreateProjectDial
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="max-w-[95vw] sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create Project</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-lg sm:text-xl">Create Project</DialogTitle>
+          <DialogDescription className="text-sm">
             Create a new project to organize your tasks and collaborate with your team.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 sm:space-y-4">
             <FormField
               control={form.control}
               name="name"
@@ -132,7 +132,7 @@ export function CreateProjectDialog({ workspaceId, children }: CreateProjectDial
                       }}
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     This will be the name of your project.
                   </FormDescription>
                   <FormMessage />
@@ -155,7 +155,7 @@ export function CreateProjectDialog({ workspaceId, children }: CreateProjectDial
                       }
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     A short identifier for your project (e.g., &quot;MAP&quot; for &quot;My Awesome Project&quot;)
                   </FormDescription>
                   <FormMessage />
@@ -189,12 +189,12 @@ export function CreateProjectDialog({ workspaceId, children }: CreateProjectDial
                 <FormItem>
                   <FormLabel>Project Color</FormLabel>
                   <FormControl>
-                    <div className="flex gap-2">
+                    <div className="flex gap-1.5 sm:gap-2 flex-wrap">
                       {colors.map((color) => (
                         <button
                           key={color}
                           type="button"
-                          className={`w-10 h-10 rounded-md transition-all ${
+                          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-md transition-all ${
                             field.value === color
                               ? 'ring-2 ring-offset-2 ring-primary scale-110'
                               : 'hover:scale-105'
@@ -205,7 +205,7 @@ export function CreateProjectDialog({ workspaceId, children }: CreateProjectDial
                       ))}
                     </div>
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     Choose a color to help identify your project
                   </FormDescription>
                   <FormMessage />
@@ -213,16 +213,18 @@ export function CreateProjectDialog({ workspaceId, children }: CreateProjectDial
               )}
             />
 
-            <div className="flex justify-end gap-3 pt-4">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-2 sm:pt-4">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
                 disabled={loading}
+                className="w-full sm:w-auto"
+                size="sm"
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" disabled={loading} className="w-full sm:w-auto" size="sm">
                 {loading ? 'Creating...' : 'Create Project'}
               </Button>
             </div>

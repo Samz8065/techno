@@ -25,22 +25,22 @@ export function TaskCard({ task, isDragging, onClick }: TaskCardProps) {
   return (
     <Card
       className={cn(
-        'group cursor-pointer transition-all hover:shadow-md',
+        'group cursor-pointer transition-all hover:shadow-md active:scale-95',
         isDragging && 'rotate-3 opacity-50 shadow-2xl'
       )}
       onClick={onClick}
     >
-      <CardContent className="p-3">
+      <CardContent className="p-2.5 sm:p-3">
         {/* Tags */}
         {task.tags && task.tags.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-1">
             {task.tags.slice(0, 2).map((tag) => (
-              <Badge key={tag} variant="outline" className="text-xs">
+              <Badge key={tag} variant="outline" className="text-[10px] sm:text-xs">
                 {tag}
               </Badge>
             ))}
             {task.tags.length > 2 && (
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-[10px] sm:text-xs">
                 +{task.tags.length - 2}
               </Badge>
             )}
@@ -48,17 +48,17 @@ export function TaskCard({ task, isDragging, onClick }: TaskCardProps) {
         )}
 
         {/* Title */}
-        <h4 className="mb-2 line-clamp-2 text-sm font-medium">{task.title}</h4>
+        <h4 className="mb-2 line-clamp-2 text-xs sm:text-sm font-medium">{task.title}</h4>
 
-        {/* Description */}
+        {/* Description - hidden on very small screens */}
         {task.description && (
-          <p className="mb-3 line-clamp-2 text-xs text-muted-foreground">
+          <p className="hidden xs:block mb-3 line-clamp-2 text-xs text-muted-foreground">
             {task.description}
           </p>
         )}
 
         {/* Metadata */}
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             {/* Due Date */}
             {task.dueDate && (
@@ -69,7 +69,8 @@ export function TaskCard({ task, isDragging, onClick }: TaskCardProps) {
                 )}
               >
                 <Calendar className="h-3 w-3" />
-                <span>{format(new Date(task.dueDate), 'MMM d')}</span>
+                <span className="hidden xs:inline">{format(new Date(task.dueDate), 'MMM d')}</span>
+                <span className="xs:hidden">{format(new Date(task.dueDate), 'M/d')}</span>
               </div>
             )}
 
@@ -85,7 +86,7 @@ export function TaskCard({ task, isDragging, onClick }: TaskCardProps) {
           {/* Priority Badge */}
           <Badge
             variant="outline"
-            className={cn('text-xs', priorityColors[task.priority])}
+            className={cn('text-[10px] sm:text-xs', priorityColors[task.priority])}
           >
             {task.priority}
           </Badge>
@@ -93,14 +94,14 @@ export function TaskCard({ task, isDragging, onClick }: TaskCardProps) {
 
         {/* Assignee */}
         {task.assignee && (
-          <div className="mt-3 flex items-center gap-2 border-t pt-2">
-            <Avatar className="h-6 w-6">
+          <div className="mt-2.5 sm:mt-3 flex items-center gap-2 border-t pt-2">
+            <Avatar className="h-5 w-5 sm:h-6 sm:w-6">
               <AvatarImage src={task.assignee.avatarUrl || undefined} />
-              <AvatarFallback className="text-xs">
+              <AvatarFallback className="text-[10px] sm:text-xs">
                 {task.assignee.name?.[0] || task.assignee.email[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-[10px] sm:text-xs text-muted-foreground truncate">
               {task.assignee.name || task.assignee.email}
             </span>
           </div>

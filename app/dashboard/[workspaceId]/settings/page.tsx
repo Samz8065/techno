@@ -38,37 +38,47 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center gap-4 mb-8">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => router.push(`/dashboard/${workspaceId}`)}
+          className="flex-shrink-0"
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <div>
-          <h1 className="text-3xl font-bold">Workspace Settings</h1>
-          <p className="text-muted-foreground">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold truncate">Workspace Settings</h1>
+          <p className="text-sm sm:text-base text-muted-foreground truncate">
             Manage your workspace settings and members
           </p>
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="general">General</TabsTrigger>
-          <TabsTrigger value="members">Members</TabsTrigger>
-        </TabsList>
+      {/* Mobile view with tabs */}
+      <div className="sm:hidden">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="general">General</TabsTrigger>
+            <TabsTrigger value="members">Members</TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="general">
-          <WorkspaceGeneralSettings workspace={workspace} />
-        </TabsContent>
+          <TabsContent value="general">
+            <WorkspaceGeneralSettings workspace={workspace} />
+          </TabsContent>
 
-        <TabsContent value="members">
-          <WorkspaceMembersSettings workspace={workspace} members={members} />
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="members">
+            <WorkspaceMembersSettings workspace={workspace} members={members} />
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* Desktop view - stacked, no tabs */}
+      <div className="hidden sm:block space-y-6">
+        <WorkspaceGeneralSettings workspace={workspace} />
+        <WorkspaceMembersSettings workspace={workspace} members={members} />
+      </div>
     </div>
   );
 }
