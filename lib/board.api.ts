@@ -9,8 +9,15 @@ const api = axios.create({
 });
 
 // Add auth token to requests
-api.interceptors.request.use((config) => {
-  // Clerk will handle auth via cookies
+api.interceptors.request.use(async (config) => {
+  // Get Clerk session token from window (set by auth-sync)
+  if (typeof window !== 'undefined') {
+    // @ts-expect-error Clerk session token
+    const token = window.__clerk_session_token;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
   return config;
 });
 
@@ -82,4 +89,33 @@ export const boardApi = {
   async deleteColumn(columnId: string): Promise<void> {
     await api.delete(`/api/tasks/columns/${columnId}`);
   },
+
+  // ==================== COMMENTS ====================
+  
+  async getComments(taskId: string): Promise<any[]> {
+    const { data } = await api.get(`/api/tasks/${taskId}/comments`);
+    return data.data;
+  },
+
+  async createComment(taskId: string, content: string): Promise<any> {
+    const { data } = await api.post(`/api/tasks/${taskId}/comments`, { content });
+    return data.data;
+  },
+
+  async updateComment(commentId: string, content: string): Promise<any> {
+    const { data } = await api.patch(`/api/tasks/comments/${commentId}`, { content });
+    return data.data;
+  },
+
+  async deleteComment(commentId: string): Promise<void> {
+    await api.delete(`/api/tasks/comments/${commentId}`);
+  },
+
+  // ==================== ACTIVITY ====================
+  
+  async getTaskActivity(taskId: string): Promise<any[]> {
+    const { data } = await api.get(`/api/tasks/${taskId}/activity`);
+    return data.data;
+  },
 };
+

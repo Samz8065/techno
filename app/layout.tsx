@@ -11,6 +11,7 @@ import './globals.css'
 import { AuthSyncProvider } from './components/auth-sync-provider'
 // import { AuthDebug } from './components/auth-debug'
 import { Toaster } from '@/components/ui/sonner'
+import { ThemeProvider } from '@/components/theme-provider'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -34,22 +35,29 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en">
+      <html lang="en" suppressHydrationWarning>
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-          <AuthSyncProvider />
-          <header className="flex justify-end items-center p-4 gap-4">
-            <SignedOut>
-              <SignInButton />
-              <SignUpButton>
-                <button className="bg-[#6c47ff] text-ceramic-white rounded-full font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 cursor-pointer">
-                  Sign Up
-                </button>
-              </SignUpButton>
-            </SignedOut>
-          </header>
-          {children}
-          <Toaster position="top-right" richColors />
-          {/* <AuthDebug /> */}
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <AuthSyncProvider />
+            <header className="flex justify-end items-center p-4 gap-4">
+              <SignedOut>
+                <SignInButton />
+                <SignUpButton>
+                  <button className="bg-[#6c47ff] text-ceramic-white rounded-full font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 cursor-pointer">
+                    Sign Up
+                  </button>
+                </SignUpButton>
+              </SignedOut>
+            </header>
+            {children}
+            <Toaster position="top-right" richColors />
+            {/* <AuthDebug /> */}
+          </ThemeProvider>
         </body>
       </html>
     </ClerkProvider>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
-import { Plus, MoreHorizontal, Settings } from 'lucide-react';
+import { Plus, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { KanbanColumn } from './kanban-column';
@@ -20,7 +20,7 @@ interface KanbanBoardProps {
 }
 
 export function KanbanBoard({ boardId }: KanbanBoardProps) {
-  const { columns } = useBoardStore();
+  const { columns, currentBoard } = useBoardStore();
   const { moveTask } = useTasks();
   
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -57,7 +57,7 @@ export function KanbanBoard({ boardId }: KanbanBoardProps) {
       {/* Header */}
       <div className="flex items-center justify-between border-b px-4 sm:px-6 py-3 sm:py-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold">Board</h2>
+          <h2 className="text-xl sm:text-2xl font-bold">{currentBoard?.name || 'Board'}</h2>
           <p className="text-xs sm:text-sm text-muted-foreground">
             {columns.length} columns · {columns.reduce((acc, col) => acc + col.tasks.length, 0)} tasks
           </p>

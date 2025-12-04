@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { UserButton } from '@clerk/nextjs';
 import Link from 'next/link';
 import { Hexagon } from 'lucide-react';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default async function DashboardLayout({
   children,
@@ -35,7 +36,8 @@ export default async function DashboardLayout({
               </span>
             </Link>
           </div>
-          <div className="flex flex-1 items-center justify-end">
+          <div className="flex flex-1 items-center justify-end gap-3">
+            <ThemeToggle />
             <UserButton 
               afterSignOutUrl="/"
               appearance={{

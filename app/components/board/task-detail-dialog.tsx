@@ -10,9 +10,6 @@ import {
   Tag,
   Clock,
   Trash2,
-  Copy,
-  ExternalLink,
-  MoreHorizontal,
   Edit3,
   Save,
 } from 'lucide-react';
@@ -29,13 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -46,6 +36,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskComments } from './task-comments';
 import { TaskActivity } from './task-activity';
 import { useTasks } from '@/hooks/use-tasks';
+import { useBoardStore } from '@/store/use-board-store';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import type { Task } from '@/types/board';
@@ -63,53 +54,52 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
   const [localDescription, setLocalDescription] = useState('');
 
   const { updateTask, deleteTask } = useTasks();
+  const { columns } = useBoardStore();
+
+  // Get live task data from store to ensure updates are reflected immediately
+  // We search through all columns to find the task with the matching ID
+  const liveTask = task ? columns.flatMap(c => c.tasks).find(t => t.id === task.id) : null;
+  
+  // Use liveTask if available, otherwise fall back to the prop task (though liveTask should exist if task exists)
+  const currentTask = liveTask || task;
 
   useEffect(() => {
-    if (task) {
+    if (currentTask) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocalTitle(task.title);
-      setLocalDescription(task.description || '');
+      setLocalTitle(currentTask.title);
+      setLocalDescription(currentTask.description || '');
     }
-  }, [task]);
+  }, [currentTask]);
 
-  if (!task) return null;
+  if (!currentTask) return null;
 
   const handleSaveTitle = async () => {
-    if (localTitle.trim() && localTitle !== task.title) {
-      await updateTask(task.id, { title: localTitle.trim() });
+    if (localTitle.trim() && localTitle !== currentTask.title) {
+      await updateTask(currentTask.id, { title: localTitle.trim() });
     }
     setIsEditingTitle(false);
   };
 
   const handleSaveDescription = async () => {
-    if (localDescription !== task.description) {
-      await updateTask(task.id, { description: localDescription });
+    if (localDescription !== currentTask.description) {
+      await updateTask(currentTask.id, { description: localDescription });
     }
     setIsEditingDescription(false);
   };
 
   const handlePriorityChange = async (priority: any) => {
-    await updateTask(task.id, { priority });
-  };
-
-  const handleStatusChange = async (status: any) => {
-    await updateTask(task.id, { status });
+    await updateTask(currentTask.id, { priority });
   };
 
   const handleDueDateChange = async (dueDate: string) => {
-    await updateTask(task.id, { dueDate: dueDate || null });
+    await updateTask(currentTask.id, { dueDate: dueDate || null });
   };
 
   const handleDelete = async () => {
     if (confirm('Are you sure you want to delete this task?')) {
-      await deleteTask(task.id);
+      await deleteTask(currentTask.id);
       onClose();
     }
-  };
-
-  const handleCopyLink = () => {
-    const url = `${window.location.origin}${window.location.pathname}?task=${task.id}`;
-    navigator.clipboard.writeText(url);
   };
 
   return (
@@ -140,52 +130,33 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                   className="text-lg sm:text-2xl font-bold cursor-pointer hover:text-primary truncate"
                   onClick={() => setIsEditingTitle(true)}
                 >
-                  {task.title}
+                  {currentTask.title}
                 </DialogTitle>
               )}
 
               {/* Metadata badges */}
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <Badge variant="outline" className="text-[10px] sm:text-xs">
-                  Task-{task.id.slice(0, 8)}
+                  Task-{currentTask.id.slice(0, 8)}
                 </Badge>
                 
-                {task.tags?.slice(0, 3).map((tag) => (
+                {currentTask.tags?.slice(0, 3).map((tag) => (
                   <Badge key={tag} variant="secondary" className="text-[10px] sm:text-xs">
                     {tag}
                   </Badge>
                 ))}
-                {task.tags && task.tags.length > 3 && (
+                {currentTask.tags && currentTask.tags.length > 3 && (
                   <Badge variant="secondary" className="text-[10px] sm:text-xs">
-                    +{task.tags.length - 3}
+                    +{currentTask.tags.length - 3}
                   </Badge>
                 )}
               </div>
             </div>
 
             {/* Actions */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="flex-shrink-0">
-                  <MoreHorizontal className="h-5 w-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleCopyLink}>
-                  <Copy className="mr-2 h-4 w-4" />
-                  Copy Link
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  Open in New Tab
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleDelete} className="text-destructive">
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete Task
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button variant="ghost" size="icon" className="flex-shrink-0" onClick={onClose}>
+              <X className="h-5 w-5" />
+            </Button>
           </div>
         </DialogHeader>
 
@@ -225,7 +196,7 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                         size="sm"
                         variant="outline"
                         onClick={() => {
-                          setLocalDescription(task.description || '');
+                          setLocalDescription(currentTask.description || '');
                           setIsEditingDescription(false);
                         }}
                       >
@@ -237,11 +208,11 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                   <div
                     className={cn(
                       'text-sm text-muted-foreground cursor-pointer hover:bg-muted/50 rounded p-2 min-h-[80px] sm:min-h-[100px]',
-                      !task.description && 'italic'
+                      !currentTask.description && 'italic'
                     )}
                     onClick={() => setIsEditingDescription(true)}
                   >
-                    {task.description || 'Click to add a description...'}
+                    {currentTask.description || 'Click to add a description...'}
                   </div>
                 )}
               </div>
@@ -252,17 +223,17 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
               <Tabs defaultValue="comments" className="w-full">
                 <TabsList className="w-full sm:w-auto">
                   <TabsTrigger value="comments" className="flex-1 sm:flex-initial text-xs sm:text-sm">
-                    Comments {task._count?.comments ? `(${task._count.comments})` : ''}
+                    Comments {currentTask._count?.comments ? `(${currentTask._count.comments})` : ''}
                   </TabsTrigger>
                   <TabsTrigger value="activity" className="flex-1 sm:flex-initial text-xs sm:text-sm">Activity</TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="comments" className="mt-4">
-                  <TaskComments taskId={task.id} />
+                  <TaskComments taskId={currentTask.id} />
                 </TabsContent>
                 
                 <TabsContent value="activity" className="mt-4">
-                  <TaskActivity taskId={task.id} />
+                  <TaskActivity taskId={currentTask.id} />
                 </TabsContent>
               </Tabs>
             </div>
@@ -274,17 +245,12 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                 <label className="text-xs font-semibold text-muted-foreground mb-2 block">
                   STATUS
                 </label>
-                <Select value={task.status} onValueChange={handleStatusChange}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="todo">To Do</SelectItem>
-                    <SelectItem value="in_progress">In Progress</SelectItem>
-                    <SelectItem value="done">Done</SelectItem>
-                    <SelectItem value="blocked">Blocked</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center gap-2 p-2 rounded border bg-muted/50">
+                  <div className="h-2 w-2 rounded-full bg-primary" />
+                  <span className="text-sm font-medium">
+                    {useBoardStore.getState().columns.find(c => c.id === currentTask.columnId)?.name || 'Unknown Column'}
+                  </span>
+                </div>
               </div>
 
               {/* Priority */}
@@ -292,7 +258,7 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                 <label className="text-xs font-semibold text-muted-foreground mb-2 block">
                   PRIORITY
                 </label>
-                <Select value={task.priority} onValueChange={handlePriorityChange}>
+                <Select value={currentTask.priority} onValueChange={handlePriorityChange}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -310,20 +276,20 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                 <label className="text-xs font-semibold text-muted-foreground mb-2 block">
                   ASSIGNEE
                 </label>
-                {task.assignee ? (
+                {currentTask.assignee ? (
                   <div className="flex items-center gap-2 p-2 rounded border">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={task.assignee.avatarUrl || undefined} />
+                      <AvatarImage src={currentTask.assignee.avatarUrl || undefined} />
                       <AvatarFallback>
-                        {task.assignee.name?.[0] || task.assignee.email[0].toUpperCase()}
+                        {currentTask.assignee.name?.[0] || currentTask.assignee.email[0].toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">
-                        {task.assignee.name || task.assignee.email}
+                        {currentTask.assignee.name || currentTask.assignee.email}
                       </p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {task.assignee.email}
+                        {currentTask.assignee.email}
                       </p>
                     </div>
                   </div>
@@ -342,25 +308,25 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                 </label>
                 <Input
                   type="date"
-                  value={task.dueDate ? format(new Date(task.dueDate), 'yyyy-MM-dd') : ''}
+                  value={currentTask.dueDate ? format(new Date(currentTask.dueDate), 'yyyy-MM-dd') : ''}
                   onChange={(e) => handleDueDateChange(e.target.value)}
                 />
-                {task.dueDate && (
+                {currentTask.dueDate && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    {format(new Date(task.dueDate), 'PPP')}
+                    {format(new Date(currentTask.dueDate), 'PPP')}
                   </p>
                 )}
               </div>
 
               {/* Estimate */}
-              {task.estimate && (
+              {currentTask.estimate && (
                 <div>
                   <label className="text-xs font-semibold text-muted-foreground mb-2 block">
                     ESTIMATE
                   </label>
                   <div className="flex items-center gap-2 p-2 rounded border">
                     <Clock className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm">{task.estimate}h</span>
+                    <span className="text-sm">{currentTask.estimate}h</span>
                   </div>
                 </div>
               )}
@@ -374,33 +340,45 @@ export function TaskDetailDialog({ task, open, onClose }: TaskDetailDialogProps)
                 </label>
                 <div className="flex items-center gap-2">
                   <Avatar className="h-6 w-6">
-                    <AvatarImage src={task.creator?.avatarUrl || undefined} />
+                    <AvatarImage src={currentTask.creator?.avatarUrl || undefined} />
                     <AvatarFallback className="text-xs">
-                      {task.creator?.name?.[0] || task.creator?.email[0].toUpperCase()}
+                      {currentTask.creator?.name?.[0] || currentTask.creator?.email[0].toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div>
                     <p className="text-xs font-medium">
-                      {task.creator?.name || task.creator?.email}
+                      {currentTask.creator?.name || currentTask.creator?.email}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {format(new Date(task.createdAt), 'PPp')}
+                      {format(new Date(currentTask.createdAt), 'PPp')}
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* Last updated */}
-              {task.updatedAt !== task.createdAt && (
+              {currentTask.updatedAt !== currentTask.createdAt && (
                 <div>
                   <label className="text-xs font-semibold text-muted-foreground mb-2 block">
                     LAST UPDATED
                   </label>
                   <p className="text-xs">
-                    {format(new Date(task.updatedAt), 'PPp')}
+                    {format(new Date(currentTask.updatedAt), 'PPp')}
                   </p>
                 </div>
               )}
+
+              <Separator />
+
+              {/* Delete Task Button */}
+              <Button 
+                variant="destructive" 
+                className="w-full justify-start" 
+                onClick={handleDelete}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete Task
+              </Button>
             </div>
           </div>
         </div>

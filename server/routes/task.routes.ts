@@ -36,6 +36,36 @@ router.delete('/:id', taskController.deleteTask);
 router.post('/:id/move', taskController.moveTask);
 
 /**
+ * GET /api/tasks/:id/comments
+ * Get all comments for a task
+ */
+router.get('/:id/comments', taskController.getComments);
+
+/**
+ * POST /api/tasks/:id/comments
+ * Create a comment on a task
+ */
+router.post('/:id/comments', taskController.createComment);
+
+/**
+ * GET /api/tasks/:id/activity
+ * Get activity log for a task
+ */
+router.get('/:id/activity', taskController.getTaskActivity);
+
+/**
+ * PATCH /api/tasks/comments/:commentId
+ * Update a comment
+ */
+router.patch('/comments/:commentId', taskController.updateComment);
+
+/**
+ * DELETE /api/tasks/comments/:commentId
+ * Delete a comment
+ */
+router.delete('/comments/:commentId', taskController.deleteComment);
+
+/**
  * PATCH /api/columns/:id
  * Update column
  */

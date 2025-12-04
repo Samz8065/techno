@@ -718,3 +718,289 @@ async function checkWorkspaceAccess(workspaceId: string, userId: string) {
 
   return workspace;
 }
+
+/**
+ * GET /api/tasks/:id/comments
+ * Get all comments for a task
+ */
+export const getComments = asyncHandler(async (req: Request, res: Response) => {
+  const { id: taskId } = req.params;
+  const userId = req.user!.id;
+
+  // Verify task exists and user has access
+  const task = await prisma.task.findUnique({
+    where: { id: taskId },
+    include: {
+      column: {
+        include: {
+          board: {
+            include: {
+              project: {
+                select: { workspaceId: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!task) {
+    throw new NotFoundError("Task not found");
+  }
+
+  await checkWorkspaceAccess(task.column.board.project.workspaceId, userId);
+
+  // Fetch comments
+  const comments = await prisma.comment.findMany({
+    where: { taskId },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatarUrl: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  logger.info("Comments retrieved", { taskId, count: comments.length, userId });
+
+  return ResponseHandler.success(res, comments, "Comments retrieved successfully");
+});
+
+/**
+ * POST /api/tasks/:id/comments
+ * Create a comment on a task
+ */
+export const createComment = asyncHandler(async (req: Request, res: Response) => {
+  const { id: taskId } = req.params;
+  const userId = req.user!.id;
+  const { content } = req.body;
+
+  if (!content || !content.trim()) {
+    return ResponseHandler.badRequest(res, "Comment content is required");
+  }
+
+  // Verify task exists and user has access
+  const task = await prisma.task.findUnique({
+    where: { id: taskId },
+    include: {
+      column: {
+        include: {
+          board: {
+            include: {
+              project: {
+                select: { workspaceId: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!task) {
+    throw new NotFoundError("Task not found");
+  }
+
+  await checkWorkspaceAccess(task.column.board.project.workspaceId, userId);
+
+  // Create comment
+  const comment = await prisma.comment.create({
+    data: {
+      content: content.trim(),
+      taskId,
+      userId,
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatarUrl: true,
+        },
+      },
+    },
+  });
+
+  // Log activity
+  await ActivityLog.create({
+    entityType: "task",
+    entityId: taskId,
+    action: "commented",
+    userId,
+    userName: req.user!.name || req.user!.email,
+    changes: {},
+    metadata: { commentId: comment.id, preview: content.substring(0, 100) },
+  });
+
+  // Emit socket event for real-time updates
+  const io = getIO();
+  io.to(`board:${task.column.boardId}`).emit("comment:created", { taskId, comment });
+
+  logger.success("Comment created", { commentId: comment.id, taskId, userId });
+
+  return ResponseHandler.created(res, comment, "Comment created successfully");
+});
+
+/**
+ * PATCH /api/tasks/comments/:commentId
+ * Update a comment
+ */
+export const updateComment = asyncHandler(async (req: Request, res: Response) => {
+  const { commentId } = req.params;
+  const userId = req.user!.id;
+  const { content } = req.body;
+
+  if (!content || !content.trim()) {
+    return ResponseHandler.badRequest(res, "Comment content is required");
+  }
+
+  const comment = await prisma.comment.findUnique({
+    where: { id: commentId },
+    include: {
+      task: {
+        include: {
+          column: {
+            include: {
+              board: {
+                include: {
+                  project: {
+                    select: { workspaceId: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!comment) {
+    throw new NotFoundError("Comment not found");
+  }
+
+  // Only the comment author can edit their comment
+  if (comment.userId !== userId) {
+    throw new AuthorizationError("You can only edit your own comments");
+  }
+
+  const updatedComment = await prisma.comment.update({
+    where: { id: commentId },
+    data: { content: content.trim() },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatarUrl: true,
+        },
+      },
+    },
+  });
+
+  logger.success("Comment updated", { commentId, userId });
+
+  return ResponseHandler.success(res, updatedComment, "Comment updated successfully");
+});
+
+/**
+ * DELETE /api/tasks/comments/:commentId
+ * Delete a comment
+ */
+export const deleteComment = asyncHandler(async (req: Request, res: Response) => {
+  const { commentId } = req.params;
+  const userId = req.user!.id;
+
+  const comment = await prisma.comment.findUnique({
+    where: { id: commentId },
+    include: {
+      task: {
+        include: {
+          column: {
+            include: {
+              board: {
+                include: {
+                  project: {
+                    select: { workspaceId: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!comment) {
+    throw new NotFoundError("Comment not found");
+  }
+
+  // Only the comment author can delete their comment
+  if (comment.userId !== userId) {
+    throw new AuthorizationError("You can only delete your own comments");
+  }
+
+  await prisma.comment.delete({
+    where: { id: commentId },
+  });
+
+  logger.success("Comment deleted", { commentId, userId });
+
+  return ResponseHandler.success(res, null, "Comment deleted successfully");
+});
+
+/**
+ * GET /api/tasks/:id/activity
+ * Get activity log for a task
+ */
+export const getTaskActivity = asyncHandler(async (req: Request, res: Response) => {
+  const { id: taskId } = req.params;
+  const userId = req.user!.id;
+
+  // Verify task exists and user has access
+  const task = await prisma.task.findUnique({
+    where: { id: taskId },
+    include: {
+      column: {
+        include: {
+          board: {
+            include: {
+              project: {
+                select: { workspaceId: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!task) {
+    throw new NotFoundError("Task not found");
+  }
+
+  await checkWorkspaceAccess(task.column.board.project.workspaceId, userId);
+
+  // Fetch activity logs from MongoDB
+  const activities = await ActivityLog.find({
+    entityType: "task",
+    entityId: taskId,
+  })
+    .sort({ timestamp: -1 })
+    .limit(50)
+    .lean();
+
+  logger.info("Activity logs retrieved", { taskId, count: activities.length, userId });
+
+  return ResponseHandler.success(res, activities, "Activity logs retrieved successfully");
+});
+

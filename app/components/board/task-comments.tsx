@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { Send } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Send, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@clerk/nextjs';
 import { format } from 'date-fns';
+import { boardApi } from '@/lib/board.api';
+import { toast } from 'sonner';
 
 interface Comment {
   id: string;
@@ -31,6 +33,27 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState<Comment[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch comments on mount
+  useEffect(() => {
+    const fetchComments = async () => {
+      try {
+        setIsLoading(true);
+        const data = await boardApi.getComments(taskId);
+        setComments(data);
+      } catch (error) {
+        console.error('Failed to fetch comments:', error);
+        toast.error('Failed to load comments');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (taskId) {
+      fetchComments();
+    }
+  }, [taskId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,16 +63,25 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
     setIsSubmitting(true);
     
     try {
-      // TODO: Add API call to create comment
-      // const newComment = await commentApi.createComment(taskId, { content: comment });
-      // setComments([newComment, ...comments]);
+      const newComment = await boardApi.createComment(taskId, comment);
+      setComments([newComment, ...comments]);
       setComment('');
+      toast.success('Comment posted');
     } catch (error) {
       console.error('Failed to post comment:', error);
+      toast.error('Failed to post comment');
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

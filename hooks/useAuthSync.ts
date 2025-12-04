@@ -20,7 +20,17 @@ export function useAuthSync() {
         const token = await getToken();
         setToken(token ?? null);
 
+        // Set token on window for axios interceptor
+        if (token) {
+          // @ts-expect-error Setting global token for axios
+          window.__clerk_session_token = token;
+        }
+
         await syncUser();
+      } else {
+        // Clear token when user logs out
+        // @ts-expect-error Clearing global token
+        window.__clerk_session_token = null;
       }
     }
 
